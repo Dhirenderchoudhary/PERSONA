@@ -23,7 +23,7 @@ Ensure you have the following installed on your local machine:
 
 1. Clone the repository:  
    ```bash
-   git clone https://github.com/Kaiser/persona.git
+   git clone https://github.com/Dhirenderchoudhary/PERSONA.git
    cd persona
    ```
 
@@ -90,4 +90,4 @@ Contributions are always welcome! To contribute:
 This project is licensed under the MIT License.
 
 ---
-*Built with ❤️ by Kaiser for the community.*
+*Built with ❤️ by Dhirender for the community.*
