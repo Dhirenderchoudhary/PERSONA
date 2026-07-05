@@ -12,10 +12,13 @@ export async function POST(req: NextRequest) {
     }
 
     // Validate message format
-    const isValidMessage = (msg: any) => 
-      msg && typeof msg === 'object' && 
-      typeof msg.content === 'string' && 
-      ['user', 'assistant', 'system'].includes(msg.role);
+    const isValidMessage = (msg: unknown) => {
+      if (!msg || typeof msg !== 'object') return false;
+      const m = msg as Record<string, unknown>;
+      return typeof m.content === 'string' && 
+             typeof m.role === 'string' &&
+             ['user', 'assistant', 'system'].includes(m.role);
+    };
 
     if (!messages.every(isValidMessage)) {
       return new Response('Invalid message format', { status: 400 });
@@ -73,18 +76,20 @@ Remember to embody this persona consistently throughout the conversation.`;
     // Return the streaming response
     return result.toTextStreamResponse();
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('OpenAI API error:', error);
 
+    const err = error as Record<string, unknown>;
+
     // Handle different types of errors
-    if (error.name === 'AI_APICallError') {
+    if (err.name === 'AI_APICallError') {
       return new Response(
         JSON.stringify({ 
           error: 'API call failed', 
-          details: error.message 
+          details: String(err.message) 
         }),
         { 
-          status: error.statusCode || 500, 
+          status: (typeof err.statusCode === 'number' ? err.statusCode : 500), 
           headers: { 'Content-Type': 'application/json' } 
         }
       );
@@ -93,7 +98,7 @@ Remember to embody this persona consistently throughout the conversation.`;
     return new Response(
       JSON.stringify({ 
         error: 'Internal server error',
-        details: error.message || 'Unknown error occurred'
+        details: err.message ? String(err.message) : 'Unknown error occurred'
       }),
       { 
         status: 500, 
